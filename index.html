@@ -1,1 +1,249 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Football Empire ⚽</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5e9;color:#194b37;font-family:Arial,sans-serif}
+header{background:#194b37;color:white;padding:22px;text-align:center}
+header h1{margin:0;font-size:28px}
+nav{display:flex;gap:7px;padding:12px;overflow:auto;background:white}
+button{border:0;border-radius:12px;padding:12px;background:#58c95c;color:#123b26;font-weight:bold;cursor:pointer}
+nav button{background:#e5f3df;white-space:nowrap}
+main{max-width:850px;margin:auto;padding:15px}
+.card{background:white;padding:18px;border-radius:17px;margin:12px 0;box-shadow:0 3px 0 #dce5d5}
+.stats{display:flex;justify-content:space-around;gap:8px;text-align:center}
+.stat{background:#eaf4e5;padding:12px;border-radius:12px;flex:1}
+.stat strong{display:block;font-size:21px}
+h2{margin-top:5px}
+.player{border:1px solid #dce8d6;border-radius:13px;padding:13px;margin:9px 0;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rating{font-size:23px;font-weight:bold;color:#278c48}
+.big{font-size:45px;text-align:center}
+.hidden{display:none}
+input{padding:12px;border:1px solid #ccc;border-radius:10px;width:100%;margin:8px 0}
+footer{text-align:center;padding:20px;color:#819187}
+</style>
+</head>
+<body>
+<header>
+<h1>⚽ FOOTBALL EMPIRE</h1>
+<p>BUILD • BID • DOMINATE</p>
+</header>
+
+<nav>
+<button onclick="show('home')">🏠 Home</button>
+<button onclick="show('auction')">🔨 Auction</button>
+<button onclick="show('squad')">👕 Squad</button>
+<button onclick="show('cups')">🏆 Tournaments</button>
+<button onclick="show('club')">🤝 Club</button>
+</nav>
+
+<main>
+<div class="card">
+<h2 id="clubname">GALACTICOS FC</h2>
+<div class="stats">
+<div class="stat">💰<strong id="money">500M</strong>Budget</div>
+<div class="stat">👕<strong id="count">0/11</strong>Players</div>
+<div class="stat">⭐<strong id="ovr">--</strong>Rating</div>
+</div>
+</div>
+
+<section id="home">
+<div class="card">
+<h2>Welcome, Manager! 👋</h2>
+<p>Build the greatest football club in history.</p>
+<button onclick="show('auction')">START AUCTION ⚡</button>
+</div>
+<div class="card">
+<h3>🎯 Manager Missions</h3>
+<p>Sign your first player.</p>
+<p>Build a squad of 11.</p>
+<p>Win a tournament.</p>
+</div>
+<div class="card">
+<h3>🏅 Your Achievements</h3>
+<p id="achievement">Your football journey starts now!</p>
+</div>
+</section>
+
+<section id="auction" class="hidden">
+<div class="card">
+<h2>🔨 PLAYER AUCTION</h2>
+<p>Sign the world's best footballers!</p>
+<div class="big" id="avatar">⚡</div>
+<h2 id="pname">Kylian Mbappe</h2>
+<p id="info">ST • France • Real Madrid</p>
+<div class="rating" id="rating">92 OVR</div>
+<h2>Current Bid: €<span id="bid">95</span>M</h2>
+<button onclick="placeBid()">💰 BID +5M</button>
+<button onclick="buyPlayer()">🏆 BUY NOW</button>
+<p id="message">Starting auction!</p>
+<button onclick="nextPlayer()">Next Player ➜</button>
+</div>
+</section>
+
+<section id="squad" class="hidden">
+<div class="card">
+<h2>👕 YOUR DREAM SQUAD</h2>
+<p>Formation: 4-3-3</p>
+<div id="players">No players signed yet!</div>
+</div>
+</section>
+
+<section id="cups" class="hidden">
+<div class="card">
+<h2>🏆 TOURNAMENT CENTRE</h2>
+<h3>🌍 World Cup</h3>
+<p>Compete against national teams.</p>
+<button onclick="startCup('World Cup')">Enter World Cup</button>
+<hr>
+<h3>⭐ Champions League</h3>
+<p>Face Europe's greatest clubs.</p>
+<button onclick="startCup('Champions League')">Enter Champions League</button>
+</div>
+<div class="card hidden" id="match">
+<h2 id="cupname">Tournament</h2>
+<h3 id="opponent">Your next opponent</h3>
+<div class="big" id="score">VS</div>
+<button onclick="simulate()">⚽ SIMULATE MATCH</button>
+<p id="result"></p>
+</div>
+<div class="card">
+<h3>🏅 Trophy Cabinet</h3>
+<p id="trophies">No trophies yet!</p>
+</div>
+</section>
+
+<section id="club" class="hidden">
+<div class="card">
+<h2>🏟️ CLUB HEADQUARTERS</h2>
+<input id="clubinput" placeholder="Enter your club name">
+<button onclick="rename()">Save Club Name</button>
+</div>
+<div class="card">
+<h3>📨 Invite Friends</h3>
+<p>Share your room code with friends.</p>
+<h2 id="room">FC-2026</h2>
+<button onclick="newRoom()">Generate Code</button>
+<button onclick="copyRoom()">Copy Code</button>
+<p id="invite"></p>
+</div>
+</section>
+</main>
+<footer>FOOTBALL EMPIRE ⚽ | THE NEXT FOOTBALL LEGACY</footer>
+
+<script>
+let budget=500;
+let squad=[];
+let index=0;
+let bid=95;
+let cup="";
+let wins=0;
+let trophies=0;
+
+const players=[
+["Kylian Mbappe","ST • France",92,95,"⚡"],
+["Erling Haaland","ST • Norway",91,90,"🎯"],
+["Lamine Yamal","RW • Spain",90,85,"🌟"],
+["Jude Bellingham","CM • England",91,88,"💫"],
+["Vinicius Jr","LW • Brazil",91,90,"🔥"],
+["Lionel Messi","RW • Argentina",93,100,"🐐"],
+["Cristiano Ronaldo","ST • Portugal",91,85,"👑"],
+["Pedri","CM • Spain",89,70,"🎩"],
+["Virgil van Dijk","CB • Netherlands",89,65,"🛡️"],
+["Alisson","GK • Brazil",89,60,"🧤"],
+["Bukayo Saka","RW • England",89,75,"⚡"],
+["Jamal Musiala","CAM • Germany",90,80,"✨"]
+];
+
+function show(id){
+document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+document.getElementById(id).classList.remove("hidden");
+}
+function update(){
+document.getElementById("money").innerText=budget+"M";
+document.getElementById("count").innerText=squad.length+"/11";
+document.getElementById("ovr").innerText=squad.length?
+Math.round(squad.reduce((a,p)=>a+p[2],0)/squad.length):"--";
+document.getElementById("players").innerHTML=squad.map(p=>
+`<div class="player"><b>${p[4]} ${p[0]}</b><span class="rating">${p[2]}</span></div>`
+).join("")||"No players signed yet!";
+}
+function loadPlayer(){
+let p=players[index%players.length];
+bid=p[3];
+document.getElementById("avatar").innerText=p[4];
+document.getElementById("pname").innerText=p[0];
+document.getElementById("info").innerText=p[1];
+document.getElementById("rating").innerText=p[2]+" OVR";
+document.getElementById("bid").innerText=bid;
+document.getElementById("message").innerText="Auction is open!";
+}
+function placeBid(){
+if(bid+5>budget){
+alert("Not enough money!");
+return;
+}
+bid+=5;
+document.getElementById("bid").innerText=bid;
+document.getElementById("message").innerText="You are leading the auction!";
+}
+function buyPlayer(){
+let p=players[index%players.length];
+if(squad.length>=11){alert("Squad is full!");return;}
+if(bid>budget){alert("Insufficient budget!");return;}
+budget-=bid;
+squad.push(p);
+update();
+document.getElementById("message").innerText="🎉 Player signed successfully!";
+document.getElementById("achievement").innerText="You signed "+p[0]+"!";
+}
+function nextPlayer(){
+index++;
+loadPlayer();
+}
+function startCup(name){
+cup=name;
+wins=0;
+document.getElementById("match").classList.remove("hidden");
+document.getElementById("cupname").innerText="🏆 "+name;
+document.getElementById("opponent").innerText="Your club vs "+(name==="World Cup"?"Brazil":"Real Madrid");
+document.getElementById("score").innerText="VS";
+document.getElementById("result").innerText="Your tournament begins!";
+}
+function simulate(){
+let strength=squad.length?squad.reduce((a,p)=>a+p[2],0)/squad.length:65;
+let a=Math.floor(Math.random()*4+strength/40);
+let b=Math.floor(Math.random()*4+1);
+document.getElementById("score").innerText=a+" - "+b;
+let message=a>b?"🎉 YOU WON!":a===b?"🤝 DRAW!":"😢 DEFEAT!";
+document.getElementById("result").innerText=message;
+if(a>b)wins++;
+if(wins>=3){
+trophies++;
+document.getElementById("trophies").innerText="🏆 "+cup+" Champions!";
+document.getElementById("achievement").innerText="You won a trophy!";
+}
+}
+function rename(){
+let n=document.getElementById("clubinput").value.trim();
+if(n)document.getElementById("clubname").innerText=n.toUpperCase();
+}
+function newRoom(){
+document.getElementById("room").innerText="FC-"+Math.random().toString(36).slice(2,7).toUpperCase();
+}
+function copyRoom(){
+let code=document.getElementById("room").innerText;
+if(navigator.clipboard){
+navigator.clipboard.writeText(code).then(()=>document.getElementById("invite").innerText="Code copied!");
+}else document.getElementById("invite").innerText=code;
+}
+loadPlayer();
+update();
+</script>
+</body>
+  </html>
+  
